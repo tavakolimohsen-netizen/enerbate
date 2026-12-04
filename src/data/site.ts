@@ -9,8 +9,6 @@ export const company = {
   name: 'EnerBate Solutions Inc.',
   shortName: 'EnerBate',
   tagline: 'Energy modelling and compliance reporting for Canadian building professionals.',
-  phone: '236-516-4668',
-  phoneHref: 'tel:+12365164668',
   email: 'energy@enerbate.ca',
   turnaround: '4 business days',
   address: {
