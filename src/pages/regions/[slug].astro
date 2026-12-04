@@ -83,7 +83,7 @@ const { region } = Astro.props;
         </ul>
         <a href="/contact/" class="btn btn-primary mt-6 w-full">Request a quote</a>
         <p class="mt-3 text-center text-sm">
-          or call <a class="link-teal" href={company.phoneHref}>{company.phone}</a>
+          or email <a class="link-teal" href={`mailto:${company.email}`}>{company.email}</a>
         </p>
       </div>
     </aside>
