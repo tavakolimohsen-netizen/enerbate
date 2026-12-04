@@ -3,7 +3,6 @@ import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import {
   company,
-  mliFeeSchedule,
   mliEnergyTiers,
   mliExistingTiers,
   mliMinUnits,
@@ -41,7 +40,7 @@ const PATHS = {
   <PageHero
     eyebrow="CMHC MLI Select"
     title="How many MLI Select energy points is your project on track for?"
-    lede={`Seven questions, about two minutes. You get an estimate of the energy points your project would earn under the current ${mliReferenceCodeChange.to} reference, the gap to the next tier, and a fee estimate for the report that confirms it.`}
+    lede={`Six questions, about two minutes. You get an estimate of the energy points your project would earn under the current ${mliReferenceCodeChange.to} reference, the gap to the next tier, and what it would take to close it.`}
     crumbs={[{ href: '/', label: 'Home' }]}
   />
 
@@ -96,11 +95,15 @@ const PATHS = {
               <ul class="mt-7 grid gap-3" id="flagList"></ul>
 
               <div class="mt-8 rounded-xl border border-teal-200 bg-teal-50 p-6">
-                <h3 class="text-base">Your estimated report fee</h3>
-                <p class="mt-2 text-2xl font-extrabold text-navy-800" id="feeLine">—</p>
-                <p class="mt-2 text-[0.9375rem]" id="feeNote"></p>
+                <h3 class="text-base">Your first report is free</h3>
+                <p class="mt-2 text-[1.0625rem] leading-relaxed">
+                  For any company we have not worked with before, the first MLI Select
+                  report is on us &mdash; one per company. So confirming this estimate
+                  properly costs you nothing. Send the drawings and we will come back
+                  with a firm price and a delivery date for the work that follows.
+                </p>
                 <h4 class="mt-5 text-sm font-semibold uppercase tracking-wider text-body">
-                  What the fee covers
+                  What the report covers
                 </h4>
                 <ul class="mt-2 grid gap-1.5 text-[0.9375rem]">
                   <li>Reference and proposed energy models — NECB 2020 for Part 3, NBC 2020 Section 9.36 for Part 9 low-rise</li>
@@ -112,7 +115,7 @@ const PATHS = {
                   Reports are reviewed, approved and signed by a Certified Energy Manager
                   (CEM). A Professional Engineer's review or seal is not included — if your
                   lender or consultant requires a P.Eng seal, tell us early so we can plan
-                  for it. GST/HST (and QST where applicable) is added at your province's rate.
+                  for it.
                 </p>
               </div>
 
@@ -240,7 +243,7 @@ const PATHS = {
     </div>
   </section>
 
-  <script is:inline define:vars={{ PATHS, FEE: mliFeeSchedule, MIN_UNITS: mliMinUnits, CHANGE: mliReferenceCodeChange, TURNAROUND: company.turnaround }}>
+  <script is:inline define:vars={{ PATHS, MIN_UNITS: mliMinUnits, CHANGE: mliReferenceCodeChange, TURNAROUND: company.turnaround }}>
     /* ------------------------------------------------------------------
        Question set. The improvement bands are generated per code path so
        each option lands exactly on one of CMHC's own thresholds — a band
@@ -295,18 +298,6 @@ const PATHS = {
           { v: 'u4', label: 'Over 100 units', small: 'Large or phased' }
         ]
       },
-      {
-        key: 'gfa',
-        title: "What's the gross floor area?",
-        sub: 'Use the total floor area on the architect\u2019s area schedule — that is the figure we quote from. It sets the fee estimate only and has no effect on your points.',
-        options: [
-          { v: 'g1', label: 'Up to 10,000 ft²', small: 'Flat-fee band', gfa: 10000 },
-          { v: 'g2', label: '10,000–30,000 ft²', small: 'Estimated at 25,000 ft²', gfa: 25000 },
-          { v: 'g3', label: '30,000–75,000 ft²', small: 'Estimated at 60,000 ft²', gfa: 60000 },
-          { v: 'g4', label: '75,000–150,000 ft²', small: 'Estimated at 120,000 ft²', gfa: 120000 },
-          { v: 'g5', label: 'Over 150,000 ft²', small: 'Estimated at 200,000 ft²', gfa: 200000 }
-        ]
-      },
       { key: 'improvement', title: 'What performance is the design targeting?', sub: '', dynamic: true },
       {
         key: 'model',
@@ -343,20 +334,6 @@ const PATHS = {
       }
     ];
 
-    function feeFor(gfa) {
-      if (!gfa || gfa <= FEE.flatTo) return FEE.flatFee;
-      var fee = FEE.flatFee, lower = FEE.flatTo;
-      for (var i = 0; i < FEE.bands.length; i++) {
-        var b = FEE.bands[i];
-        var upTo = b.upTo === null ? Infinity : b.upTo;
-        if (gfa <= lower) break;
-        fee += (Math.min(gfa, upTo) - lower) * b.perSqFt;
-        lower = upTo;
-      }
-      return Math.round(fee);
-    }
-    var money = function (n) { return '$' + n.toLocaleString('en-CA'); };
-    var num = function (n) { return n.toLocaleString('en-CA'); };
 
     var state = { step: 0, answers: {} };
     var $ = function (id) { return document.getElementById(id); };
@@ -435,9 +412,6 @@ const PATHS = {
       var model = pick('model');
       var stage = pick('stage');
       var timing = pick('timing');
-      var gfaOpt = pick('gfa');
-      var gfa = gfaOpt ? gfaOpt.gfa : 25000;
-
       var points = imp && typeof imp.points === 'number' ? imp.points : null;
       var hardStop = !!(units && units.hard);
       var flags = [];
@@ -483,7 +457,7 @@ const PATHS = {
         flags.push({ kind: 'warn', tag: 'Tight', text: 'A submission inside 30 days without a current-reference model is tight. Standard turnaround is ' + TURNAROUND + ', so send the drawings this week rather than next.' });
       }
 
-      return { path: path, points: points, hardStop: hardStop, flags: flags, gfa: gfa, gfaOpt: gfaOpt, fee: feeFor(gfa), imp: imp };
+      return { path: path, points: points, hardStop: hardStop, flags: flags, imp: imp };
     }
 
     function showResult() {
@@ -548,12 +522,6 @@ const PATHS = {
         fl.appendChild(li);
       });
 
-      $('feeLine').textContent = money(r.fee) + ' — first report free';
-      $('feeNote').textContent =
-        'Estimated for about ' + num(r.gfa) + ' ft² of gross floor area (CAD, taxes extra, one revision included). ' +
-        'Because the first MLI Select report is free — one per company — your cost to confirm this estimate is nothing. ' +
-        'The final fee is set once we have seen the drawings.';
-
       var lines = [];
       lines.push('MLI SELECT ENERGY PRE-CHECK');
       lines.push('Estimated energy points: ' + (r.points === null ? 'not enough information' : r.points));
@@ -563,8 +531,6 @@ const PATHS = {
         var o = pick(q.key);
         lines.push('- ' + q.title + '  ' + (o ? o.label : '—'));
       });
-      lines.push('');
-      lines.push('Estimated fee: ' + money(r.fee) + ' for about ' + num(r.gfa) + ' ft² GFA (first report free, one per company).');
       lines.push('');
       r.flags.forEach(function (f) { lines.push('[' + f.tag + '] ' + f.text); });
       summary = lines.join('\n');
