@@ -16,12 +16,7 @@ const year = new Date().getFullYear();
       <p class="mt-4 max-w-xs text-sm leading-relaxed">{company.tagline}</p>
       <div class="mt-5 space-y-1 text-sm">
         <p>
-          <a class="font-semibold text-white hover:underline" href={company.phoneHref}>
-            {company.phone}
-          </a>
-        </p>
-        <p>
-          <a class="hover:text-white hover:underline" href={`mailto:${company.email}`}>
+          <a class="font-semibold text-white hover:underline" href={`mailto:${company.email}`}>
             {company.email}
           </a>
         </p>
